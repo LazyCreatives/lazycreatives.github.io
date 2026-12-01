@@ -12,6 +12,7 @@
 <meta property="og:url" content="https://lazycreatives.github.io/whats-changed.html">
 <meta property="og:image" content="https://lazycreatives.github.io/social/social-home.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/sloth-mark.png">
 <link rel="stylesheet" href="/brand.css">
 <link rel="stylesheet" href="/site.css">
 <style>
@@ -22,6 +23,7 @@
      the notes on the right. The newest version has a blue stripe down its left edge. */
   .log{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;background:var(--surface)}
   .log > .msg{border:0;border-radius:0}
+  .log.loading{min-height:100vh}  /* room for the list, so the page doesn't jump when it arrives */
   .ver{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 28px;border-top:1px solid var(--border);padding:20px 22px;box-shadow:inset 3px 0 0 transparent}
   .ver:first-child{border-top:0}
   .ver.latest{box-shadow:inset 3px 0 0 var(--accent)}
@@ -57,7 +59,7 @@
 <body>
 <div class="page">
   <header class="lc">
-    <a class="brand" href="/" aria-label="Lazy Creatives home"><img src="/sloth-mark.png" alt="" width="30" height="38"><span><b>Lazy Creatives</b><small>Looks lazy. Works obsessively.</small></span></a>
+    <a class="brand" href="/"><img src="/sloth-mark.png" alt="" width="30" height="38"><span><b>Lazy Creatives</b><small>Looks lazy. Works obsessively.</small></span></a>
     <nav aria-label="Site">
       <a href="/">Download</a>
       <a href="/whats-changed.html" aria-current="page">What's changed</a>
@@ -83,11 +85,11 @@
     </div>
 
     <div role="tabpanel" id="panel-backups" aria-labelledby="tab-backups" aria-live="polite">
-      <div class="log" id="log-backups"><p class="msg">Loading every Backups version…</p></div>
+      <div class="log loading" id="log-backups"><p class="msg">Loading every Backups version…</p></div>
       <p class="fine">Download any version from the <a href="https://github.com/LazyCreatives/lazycreatives-backups/releases">Backups releases page</a>.</p>
     </div>
     <div role="tabpanel" id="panel-uploader" aria-labelledby="tab-uploader" aria-live="polite" hidden>
-      <div class="log" id="log-uploader"><p class="msg">Loading every Uploader version…</p></div>
+      <div class="log loading" id="log-uploader"><p class="msg">Loading every Uploader version…</p></div>
       <p class="fine">Download any version from the <a href="https://github.com/LazyCreatives/lazycreatives-uploader/releases">Uploader releases page</a>.</p>
     </div>
 
@@ -172,12 +174,12 @@
   }
   function draw(app,versions){
     var box=document.getElementById("log-"+app);
-    box.textContent="";
+    box.textContent=""; box.classList.remove("loading");
     versions.forEach(function(v,i){
       var row=document.createElement("article"); row.className="ver"+(i===0?" latest":"");
       row.id=app+"-"+v.num;
       var side=document.createElement("div"); side.className="side";
-      var num=document.createElement("div"); num.className="num"; num.textContent=v.num; side.appendChild(num);
+      var num=document.createElement("h2"); num.className="num"; num.textContent=v.num; side.appendChild(num);
       if(v.when){var w=document.createElement("div"); w.className="when"; w.textContent=v.when; side.appendChild(w);}
       if(i===0){var t=document.createElement("span"); t.className="tag"; t.textContent="Latest"; side.appendChild(t);}
       v.notes.className="notes";
@@ -186,7 +188,7 @@
   }
   function fail(app,label){
     var box=document.getElementById("log-"+app);
-    box.textContent="";
+    box.textContent=""; box.classList.remove("loading");
     var p=document.createElement("p"); p.className="msg";
     p.appendChild(document.createTextNode("The list couldn't load just now. You can read every "+label+" version on "));
     var a=document.createElement("a"); a.href="https://github.com/LazyCreatives/lazycreatives-"+app+"/blob/master/CHANGELOG.md"; a.textContent="GitHub";
